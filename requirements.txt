@@ -5,3 +5,4 @@ numpy
 matplotlib
 keras
 tensorflow
+pandas_datareader
