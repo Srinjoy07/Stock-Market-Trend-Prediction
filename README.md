@@ -27,7 +27,7 @@ The model is a Long Short-Term Memory (LSTM) neural network trained on stock clo
 
 ## 📁 Project Structure
 
-stock-trend-app/ <br>├── app.py # Main Streamlit application <br>├── keras_model.keras # Pre-trained LSTM model <br>├── requirements.txt # Dependency file <br>└── README.md # Project documentation
+stock-trend-app/ <br>├── app.py        # Main Streamlit application <br>├── keras_model.keras        # Pre-trained LSTM model <br>├── requirements.txt        # Dependency file <br>└── README.md        # Project documentation
 
 
 ---
@@ -82,4 +82,4 @@ stock-trend-app/ <br>├── app.py # Main Streamlit application <br>├──
 ---
 
 ## Working Demo
-    
+    https://photos.app.goo.gl/ZrBZmh4Bvmbw87qz7
