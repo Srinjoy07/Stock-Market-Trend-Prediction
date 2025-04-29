@@ -82,4 +82,4 @@ stock-trend-app/ <br>├── app.py        # Main Streamlit application <br>�
 ---
 
 ## Working Demo
-    https://photos.app.goo.gl/ZrBZmh4Bvmbw87qz7
+   Link: https://photos.app.goo.gl/ZrBZmh4Bvmbw87qz7
