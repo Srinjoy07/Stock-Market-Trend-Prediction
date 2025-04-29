@@ -72,7 +72,7 @@ stock-trend-app/ <br>├── app.py        # Main Streamlit application <br>�
 ## 🧑‍💻 Author
  ### Srinjoy Ganguly
  🔗 LinkedIn (www.linkedin.com/in/srinjoyganguly0711) <br>
-📧 srinjoyganguly2003@gmail.com
+📧 Mail Id (srinjoyganguly2003@gmail.com)
 
 ---
 
