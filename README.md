@@ -65,7 +65,7 @@ stock-trend-app/ <br>├── app.py # Main Streamlit application <br>├──
 ---
 
 ## 📤 Deployment
-    url---
+   Link: https://stock-market-trend-prediction-srinjoy.streamlit.app/
 
 ---
 
@@ -82,4 +82,4 @@ stock-trend-app/ <br>├── app.py # Main Streamlit application <br>├──
 ---
 
 ## Working Demo
-    demo video here:
+    
