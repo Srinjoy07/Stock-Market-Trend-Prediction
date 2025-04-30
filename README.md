@@ -77,7 +77,7 @@ stock-trend-app/ <br>├── app.py        # Main Streamlit application <br>�
 ---
 
 ## 📜 License
- This project is licensed under the MIT License — feel free to use and modify!
+ This project is licensed under the MIT License — feel free to use and modify! Happy for creative collaborations as well.
 
 ---
 
