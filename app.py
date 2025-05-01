@@ -2,18 +2,39 @@
 #SOME DEFAULT stocks--> SBIN.NS--> SBI, AAPL--> Apple
 
 
-import yfinance as yf  
+#import yfinance as yf  
+#import numpy as np
+#import pandas as pd
+#import matplotlib.pyplot as plt
+#import pandas_datareader as data #used to read data
+#import streamlit as st  #our web support-python
+
+#from tensorflow.python.keras.models import load_model
+#from tensorflow.keras.models import load_model 
+import yfinance as yf
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-import pandas_datareader as data #used to read data
-import streamlit as st  #our web support-python
+import streamlit as st
+from tensorflow.keras.models import load_model
+from sklearn.preprocessing import MinMaxScaler
+import time
 
-#from tensorflow.python.keras.models import load_model
-from tensorflow.keras.models import load_model 
+# ------------------------ Helper Function ------------------------
+
+def fetch_data_with_retry(ticker, start, end, retries=3, delay=5):
+    for attempt in range(retries):
+        try:
+            data = yf.download(ticker, start=start, end=end)
+            if not data.empty:
+                return data
+        except Exception as e:
+            st.warning(f"Attempt {attempt+1} failed: {e}")
+        time.sleep(delay)
+    return pd.DataFrame()
 
 
-
+# ------------------------ Streamlit App ------------------------
 st.title('Stock Trend Prediction')
 
 user_input = st.text_input('Enter Stock Ticker', 'MSFT')  #by default setting to microsoft
