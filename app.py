@@ -10,7 +10,7 @@
 #import streamlit as st  #our web support-python
 
 #from tensorflow.python.keras.models import load_model
-#from tensorflow.keras.models import load_model 
+#from tensorflow.keras.models import load_model98 
 import yfinance as yf
 import numpy as np
 import pandas as pd
@@ -22,16 +22,21 @@ import time
 
 # ------------------------ Helper Function ------------------------
 
-def fetch_data_with_retry(ticker, start, end, retries=3, delay=5):
-    for attempt in range(retries):
-        try:
-            data = yf.download(ticker, start=start, end=end)
-            if not data.empty:
-                return data
-        except Exception as e:
-            st.warning(f"Attempt {attempt+1} failed: {e}")
-        time.sleep(delay)
-    return pd.DataFrame()
+# Retry download until valid data is fetched or give up
+max_retries = 5
+for attempt in range(max_retries):
+    data = yf.download(user_input, start='2012-01-01', end='2019-12-31')
+    
+    # Check if download succeeded AND data has the required 'Close' column
+    if not data.empty and 'Close' in data.columns and data['Close'].dropna().shape[0] > 100:
+        break
+    else:
+        st.warning(f"⚠️ Data fetch failed on attempt {attempt+1}. Retrying in 5 seconds...")
+        time.sleep(5)
+else:
+    st.error("❌ Failed to fetch sufficient valid stock data after multiple attempts. You may be rate-limited by Yahoo Finance. Please try again later or change the ticker.")
+    st.stop()
+
 
 
 # ------------------------ Streamlit App ------------------------
