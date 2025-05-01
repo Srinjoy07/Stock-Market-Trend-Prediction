@@ -17,7 +17,14 @@ from tensorflow.keras.models import load_model
 st.title('Stock Trend Prediction')
 
 user_input = st.text_input('Enter Stock Ticker', 'MSFT')  #by default setting to microsoft
-data = yf.download(user_input, start = '2012-01-01', end='2019-12-31')
+#data = yf.download(user_input, start = '2012-01-01', end='2019-12-31')
+data = yf.download(user_input, start='2012-01-01', end='2019-12-31')
+
+# Check if data is empty
+if data.empty:
+    st.error("No data fetched for this ticker. Try a different symbol or wait if you've been rate-limited.")
+    st.stop()
+
 
 #Describing data
 st.subheader('Data from 2010 - 2019')
