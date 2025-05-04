@@ -23,19 +23,19 @@ import time
 # ------------------------ Helper Function ------------------------
 
 # Retry download until valid data is fetched or give up
-max_retries = 5
-for attempt in range(max_retries):
-    data = yf.download(user_input, start='2012-01-01', end='2019-12-31')
-    
+#max_retries = 5
+#for attempt in range(max_retries):
+#    data = yf.download(user_input, start='2012-01-01', end='2019-12-31')
+#    
     # Check if download succeeded AND data has the required 'Close' column
-    if not data.empty and 'Close' in data.columns and data['Close'].dropna().shape[0] > 100:
-        break
-    else:
-        st.warning(f"⚠️ Data fetch failed on attempt {attempt+1}. Retrying in 5 seconds...")
-        time.sleep(5)
-else:
-    st.error("❌ Failed to fetch sufficient valid stock data after multiple attempts. You may be rate-limited by Yahoo Finance. Please try again later or change the ticker.")
-    st.stop()
+#    if not data.empty and 'Close' in data.columns and data['Close'].dropna().shape[0] > 100:
+#        break
+#    else:
+#        st.warning(f"⚠️ Data fetch failed on attempt {attempt+1}. Retrying in 5 seconds...")
+#        time.sleep(5)
+#else:
+#    st.error("❌ Failed to fetch sufficient valid stock data after multiple attempts. You may be rate-limited by Yahoo Finance. Please try again later or change the ticker.")
+#    st.stop()
 
 
 
