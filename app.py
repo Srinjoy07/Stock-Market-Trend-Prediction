@@ -195,6 +195,16 @@ plt.legend()
 st.pyplot(fig1)
 
 # ----------------- Normalized Price Chart -----------------
+#st.subheader(f'Normalized Price Comparison')
+#norm1 = data1['Close'] / data1['Close'].iloc[0]
+#norm2 = data2['Close'] / data2['Close'].iloc[0]
+#fig2 = plt.figure(figsize=(12,6))
+#plt.plot(norm1, label=stock1)
+#plt.plot(norm2, label=stock2)
+#plt.xlabel('Time')
+#plt.ylabel('Normalized Price')
+#plt.legend()
+#st.pyplot(fig2)
 st.subheader(f'Normalized Price Comparison')
 norm1 = data1['Close'] / data1['Close'].iloc[0]
 norm2 = data2['Close'] / data2['Close'].iloc[0]
@@ -205,6 +215,8 @@ plt.xlabel('Time')
 plt.ylabel('Normalized Price')
 plt.legend()
 st.pyplot(fig2)
+
+
 
 # ----------------- Load Model -----------------
 model = load_model('keras_model.keras')
