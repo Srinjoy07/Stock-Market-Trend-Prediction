@@ -53,7 +53,7 @@ if data.empty:
 
 
 #Describing data
-st.subheader(f'Data from 2012 - 2024')  #####updated
+st.subheader('Data from 2012 - 2024')  #####updated
 st.write(data.describe())
 
 #VISUALIZATIONS
