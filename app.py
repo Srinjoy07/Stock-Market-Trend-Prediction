@@ -44,7 +44,7 @@ st.title('Stock Trend Prediction')
 
 user_input = st.text_input('Enter Stock Ticker', 'MSFT')  #by default setting to microsoft
 #data = yf.download(user_input, start = '2012-01-01', end='2019-12-31')
-data = yf.download(user_input, start='2012-01-01', end='2024-31-12')
+data = yf.download(user_input, start='2012-01-01', end='2024-12-31')
 
 # Check if data is empty
 if data.empty:
