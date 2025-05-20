@@ -291,31 +291,50 @@ import datetime
 # ----------------- Page Title -----------------
 st.title('📈 Stock Trend Comparison and Prediction')
 
-# ----------------- User Inputs -----------------
-st.subheader("Enter Stock Tickers (comma-separated)")
-user_input = st.text_input('Example: AAPL, MSFT, TSLA', 'AAPL, MSFT')
-tickers = [t.strip().upper() for t in user_input.split(',') if t.strip()]
+# ----------------- Ticker Example Section -----------------
+with st.expander("💡 Example Stock Tickers (Click to Expand)"):
+    st.markdown("""
+    Here are some example stock tickers you can try:
+    
+    | Company       | Ticker     |
+    |---------------|------------|
+    | Apple         | `AAPL`     |
+    | Microsoft     | `MSFT`     |
+    | Google        | `GOOGL`    |
+    | Tesla         | `TSLA`     |
+    | SBI (India)   | `SBIN.NS`  |
+    | Infosys (India)| `INFY.NS` |
+    
+    ℹ️ You can use tickers from **NSE** or **NASDAQ**, as long as Yahoo Finance supports them.
+    """)
 
-if len(tickers) < 2:
-    st.warning("Please enter at least two stock tickers.")
-    st.stop()
+# ----------------- User Inputs in Columns -----------------
+st.subheader("Enter Two Stock Tickers")
+
+col1, col2 = st.columns(2)
+with col1:
+    stock1 = st.text_input('First Stock Ticker', 'AAPL').strip().upper()
+with col2:
+    stock2 = st.text_input('Second Stock Ticker', 'MSFT').strip().upper()
+
+tickers = [stock1, stock2]
 
 # ----------------- Fetch Data -----------------
 today = datetime.date.today()
 stock_data = {}
 
 for ticker in tickers:
-    data = yf.download(ticker, start='2012-01-01', end=today)
-    if data.empty:
-        st.warning(f"⚠️ No data for {ticker}. Skipping.")
-    else:
-        stock_data[ticker] = data
+    if ticker:
+        data = yf.download(ticker, start='2012-01-01', end=today)
+        if data.empty:
+            st.warning(f"⚠️ No data for {ticker}. Try another.")
+        else:
+            stock_data[ticker] = data
+            st.success(f"✅ Data successfully fetched for {ticker}")
 
-if not stock_data:
-    st.error("❌ No valid data fetched.")
+if len(stock_data) < 2:
+    st.error("❌ Need at least two valid tickers to proceed.")
     st.stop()
-
-st.success("✅ Data fetched for: " + ", ".join(stock_data.keys()))
 
 # ----------------- Basic Statistics -----------------
 st.subheader(f"📊 Data Summary")
@@ -355,16 +374,13 @@ except:
 def predict_stock(data, model):
     data_close = pd.DataFrame(data['Close'])
     
-    # Train-test split
     train_len = int(len(data_close) * 0.70)
     data_train = data_close[:train_len]
     data_test = data_close[train_len:]
     
-    # Scale
     scaler = MinMaxScaler(feature_range=(0,1))
     data_train_scaled = scaler.fit_transform(data_train)
     
-    # Prepare input for testing
     past_100 = data_train.tail(100)
     final_df = pd.concat([past_100, data_test], ignore_index=True)
     input_data = scaler.transform(final_df)
@@ -376,10 +392,8 @@ def predict_stock(data, model):
     
     x_test, y_test = np.array(x_test), np.array(y_test)
     
-    # Predict
     y_predicted = model.predict(x_test)
     
-    # Rescale
     scale_factor = 1 / scaler.scale_[0]
     y_predicted = y_predicted * scale_factor
     y_test = y_test * scale_factor
@@ -403,3 +417,4 @@ for ticker in stock_data.keys():
         plot_predictions(y_test, y_pred, ticker)
     except Exception as e:
         st.error(f"Prediction failed for {ticker}: {e}")
+
