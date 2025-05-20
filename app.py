@@ -1,3 +1,150 @@
+###UPDATE--2--Dynamic input
+
+import yfinance as yf
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import streamlit as st
+from tensorflow.keras.models import load_model
+from sklearn.preprocessing import MinMaxScaler
+import datetime
+
+# ----------------- Page Title -----------------
+st.title('📈 Stock Trend Comparison and Prediction')
+
+# ----------------- Ticker Example Section -----------------
+with st.expander("💡 Example Stock Tickers (Click to Expand)"):
+    st.markdown("""
+    Here are some example stock tickers you can try:
+    
+    | Company       | Ticker     |
+    |---------------|------------|
+    | Apple         | `AAPL`     |
+    | Microsoft     | `MSFT`     |
+    | Google        | `GOOGL`    |
+    | Tesla         | `TSLA`     |
+    | SBI (India)   | `SBIN.NS`  |
+    | Infosys (India)| `INFY.NS` |
+    
+    ℹ️ You can use tickers from **NSE** or **NASDAQ**, as long as Yahoo Finance supports them.
+    """)
+
+# ----------------- User Inputs in Columns -----------------
+st.subheader("Enter Two Stock Tickers")
+
+col1, col2 = st.columns(2)
+with col1:
+    stock1 = st.text_input('First Stock Ticker', 'AAPL').strip().upper()
+with col2:
+    stock2 = st.text_input('Second Stock Ticker', 'MSFT').strip().upper()
+
+tickers = [stock1, stock2]
+
+# ----------------- Fetch Data -----------------
+today = datetime.date.today()
+stock_data = {}
+
+for ticker in tickers:
+    if ticker:
+        data = yf.download(ticker, start='2012-01-01', end=today)
+        if data.empty:
+            st.warning(f"⚠️ No data for {ticker}. Try another.")
+        else:
+            stock_data[ticker] = data
+            st.success(f"✅ Data successfully fetched for {ticker}")
+
+if len(stock_data) < 2:
+    st.error("❌ Need at least two valid tickers to proceed.")
+    st.stop()
+
+# ----------------- Basic Statistics -----------------
+st.subheader(f"📊 Data Summary")
+for ticker, data in stock_data.items():
+    st.write(f"**{ticker}**: {data.index.min().date()} to {data.index.max().date()}")
+    st.dataframe(data.describe())
+
+# ----------------- Price Charts -----------------
+st.subheader(f'📈 Closing Prices Over Time')
+fig1 = plt.figure(figsize=(12, 6))
+for ticker, data in stock_data.items():
+    plt.plot(data['Close'], label=ticker)
+plt.xlabel('Time')
+plt.ylabel('Closing Price')
+plt.legend()
+st.pyplot(fig1)
+
+# ----------------- Normalized Price Chart -----------------
+st.subheader(f'📊 Normalized Price Comparison')
+fig2 = plt.figure(figsize=(12, 6))
+for ticker, data in stock_data.items():
+    norm = data['Close'] / data['Close'].iloc[0]
+    plt.plot(norm, label=ticker)
+plt.xlabel('Time')
+plt.ylabel('Normalized Price')
+plt.legend()
+st.pyplot(fig2)
+
+# ----------------- Load Model -----------------
+try:
+    model = load_model('keras_model.keras')
+except:
+    st.error("❌ keras_model.keras not found!")
+    st.stop()
+
+# ----------------- Helper: Predict Function -----------------
+def predict_stock(data, model):
+    data_close = pd.DataFrame(data['Close'])
+    
+    train_len = int(len(data_close) * 0.70)
+    data_train = data_close[:train_len]
+    data_test = data_close[train_len:]
+    
+    scaler = MinMaxScaler(feature_range=(0,1))
+    data_train_scaled = scaler.fit_transform(data_train)
+    
+    past_100 = data_train.tail(100)
+    final_df = pd.concat([past_100, data_test], ignore_index=True)
+    input_data = scaler.transform(final_df)
+    
+    x_test, y_test = [], []
+    for i in range(100, input_data.shape[0]):
+        x_test.append(input_data[i-100:i])
+        y_test.append(input_data[i, 0])
+    
+    x_test, y_test = np.array(x_test), np.array(y_test)
+    
+    y_predicted = model.predict(x_test)
+    
+    scale_factor = 1 / scaler.scale_[0]
+    y_predicted = y_predicted * scale_factor
+    y_test = y_test * scale_factor
+    
+    return y_test, y_predicted
+
+# ----------------- Predict & Plot for Each Stock -----------------
+def plot_predictions(y_test, y_predicted, stock_name):
+    st.subheader(f'📉 Predicted vs Actual for {stock_name}')
+    fig = plt.figure(figsize=(12, 6))
+    plt.plot(y_test, label='Actual Price')
+    plt.plot(y_predicted, label='Predicted Price')
+    plt.xlabel('Time')
+    plt.ylabel('Price')
+    plt.legend()
+    st.pyplot(fig)
+
+for ticker in stock_data.keys():
+    try:
+        y_test, y_pred = predict_stock(stock_data[ticker], model)
+        plot_predictions(y_test, y_pred, ticker)
+    except Exception as e:
+        st.error(f"Prediction failed for {ticker}: {e}")
+
+
+
+
+
+
+###############################################################################################################################################
 #HAVE SOME PATIENCE FOR STREAMLIT TO WORK!!!!
 #SOME DEFAULT stocks--> SBIN.NS--> SBI, AAPL--> Apple
 
@@ -275,146 +422,3 @@
 
 #y_test_2, y_pred_2 = predict_stock(data2, model)
 #plot_predictions(y_test_2, y_pred_2, stock2)
-
-
-###UPDATE--2--Dynamic input
-
-import yfinance as yf
-import numpy as np
-import pandas as pd
-import matplotlib.pyplot as plt
-import streamlit as st
-from tensorflow.keras.models import load_model
-from sklearn.preprocessing import MinMaxScaler
-import datetime
-
-# ----------------- Page Title -----------------
-st.title('📈 Stock Trend Comparison and Prediction')
-
-# ----------------- Ticker Example Section -----------------
-with st.expander("💡 Example Stock Tickers (Click to Expand)"):
-    st.markdown("""
-    Here are some example stock tickers you can try:
-    
-    | Company       | Ticker     |
-    |---------------|------------|
-    | Apple         | `AAPL`     |
-    | Microsoft     | `MSFT`     |
-    | Google        | `GOOGL`    |
-    | Tesla         | `TSLA`     |
-    | SBI (India)   | `SBIN.NS`  |
-    | Infosys (India)| `INFY.NS` |
-    
-    ℹ️ You can use tickers from **NSE** or **NASDAQ**, as long as Yahoo Finance supports them.
-    """)
-
-# ----------------- User Inputs in Columns -----------------
-st.subheader("Enter Two Stock Tickers")
-
-col1, col2 = st.columns(2)
-with col1:
-    stock1 = st.text_input('First Stock Ticker', 'AAPL').strip().upper()
-with col2:
-    stock2 = st.text_input('Second Stock Ticker', 'MSFT').strip().upper()
-
-tickers = [stock1, stock2]
-
-# ----------------- Fetch Data -----------------
-today = datetime.date.today()
-stock_data = {}
-
-for ticker in tickers:
-    if ticker:
-        data = yf.download(ticker, start='2012-01-01', end=today)
-        if data.empty:
-            st.warning(f"⚠️ No data for {ticker}. Try another.")
-        else:
-            stock_data[ticker] = data
-            st.success(f"✅ Data successfully fetched for {ticker}")
-
-if len(stock_data) < 2:
-    st.error("❌ Need at least two valid tickers to proceed.")
-    st.stop()
-
-# ----------------- Basic Statistics -----------------
-st.subheader(f"📊 Data Summary")
-for ticker, data in stock_data.items():
-    st.write(f"**{ticker}**: {data.index.min().date()} to {data.index.max().date()}")
-    st.dataframe(data.describe())
-
-# ----------------- Price Charts -----------------
-st.subheader(f'📈 Closing Prices Over Time')
-fig1 = plt.figure(figsize=(12, 6))
-for ticker, data in stock_data.items():
-    plt.plot(data['Close'], label=ticker)
-plt.xlabel('Time')
-plt.ylabel('Closing Price')
-plt.legend()
-st.pyplot(fig1)
-
-# ----------------- Normalized Price Chart -----------------
-st.subheader(f'📊 Normalized Price Comparison')
-fig2 = plt.figure(figsize=(12, 6))
-for ticker, data in stock_data.items():
-    norm = data['Close'] / data['Close'].iloc[0]
-    plt.plot(norm, label=ticker)
-plt.xlabel('Time')
-plt.ylabel('Normalized Price')
-plt.legend()
-st.pyplot(fig2)
-
-# ----------------- Load Model -----------------
-try:
-    model = load_model('keras_model.keras')
-except:
-    st.error("❌ keras_model.keras not found!")
-    st.stop()
-
-# ----------------- Helper: Predict Function -----------------
-def predict_stock(data, model):
-    data_close = pd.DataFrame(data['Close'])
-    
-    train_len = int(len(data_close) * 0.70)
-    data_train = data_close[:train_len]
-    data_test = data_close[train_len:]
-    
-    scaler = MinMaxScaler(feature_range=(0,1))
-    data_train_scaled = scaler.fit_transform(data_train)
-    
-    past_100 = data_train.tail(100)
-    final_df = pd.concat([past_100, data_test], ignore_index=True)
-    input_data = scaler.transform(final_df)
-    
-    x_test, y_test = [], []
-    for i in range(100, input_data.shape[0]):
-        x_test.append(input_data[i-100:i])
-        y_test.append(input_data[i, 0])
-    
-    x_test, y_test = np.array(x_test), np.array(y_test)
-    
-    y_predicted = model.predict(x_test)
-    
-    scale_factor = 1 / scaler.scale_[0]
-    y_predicted = y_predicted * scale_factor
-    y_test = y_test * scale_factor
-    
-    return y_test, y_predicted
-
-# ----------------- Predict & Plot for Each Stock -----------------
-def plot_predictions(y_test, y_predicted, stock_name):
-    st.subheader(f'📉 Predicted vs Actual for {stock_name}')
-    fig = plt.figure(figsize=(12, 6))
-    plt.plot(y_test, label='Actual Price')
-    plt.plot(y_predicted, label='Predicted Price')
-    plt.xlabel('Time')
-    plt.ylabel('Price')
-    plt.legend()
-    st.pyplot(fig)
-
-for ticker in stock_data.keys():
-    try:
-        y_test, y_pred = predict_stock(stock_data[ticker], model)
-        plot_predictions(y_test, y_pred, ticker)
-    except Exception as e:
-        st.error(f"Prediction failed for {ticker}: {e}")
-
