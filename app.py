@@ -25,6 +25,7 @@ with st.expander("💡 Example Stock Tickers (Click to Expand)"):
     | Tesla         | `TSLA`     |
     | SBI (India)   | `SBIN.NS`  |
     | Infosys (India)| `INFY.NS` |
+    | TCS(India)    |  `TCS.NS`  |
     
     ℹ️ You can use tickers from **NSE** or **NASDAQ**, as long as Yahoo Finance supports them.
     """)
