@@ -75,19 +75,24 @@ plt.legend()
 st.pyplot(fig1)
 
 # ----------------- Normalized Price Chart -----------------
-# ----------------- Normalized Price Chart (Improved) -----------------
+# ----------------- Normalized Price Chart (Improved and Fixed) -----------------
 st.subheader(f'📊 Normalized Price Comparison')
 fig2 = plt.figure(figsize=(12, 6))
 
 for ticker, data in stock_data.items():
     close_prices = data['Close'].dropna()
 
-    if close_prices.empty or close_prices.iloc[0] == 0:
-        st.warning(f"⚠️ Skipping {ticker}: Invalid or zero first close price.")
+    if close_prices.empty:
+        st.warning(f"⚠️ Skipping {ticker}: No valid closing price data.")
         continue
 
     try:
-        normalized = close_prices / close_prices.iloc[0]
+        first_value = float(close_prices.iloc[0])
+        if np.isnan(first_value) or first_value == 0:
+            st.warning(f"⚠️ Skipping {ticker}: Invalid or zero first closing price.")
+            continue
+
+        normalized = close_prices / first_value
         plt.plot(close_prices.index, normalized, label=ticker)
     except Exception as e:
         st.warning(f"⚠️ Could not normalize {ticker}: {e}")
@@ -96,6 +101,7 @@ plt.xlabel('Time')
 plt.ylabel('Normalized Price')
 plt.legend()
 st.pyplot(fig2)
+
 
 #st.subheader(f'📊 Normalized Price Comparison')
 #fig2 = plt.figure(figsize=(12, 6))
