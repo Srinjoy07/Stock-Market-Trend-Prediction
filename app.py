@@ -28,6 +28,7 @@ with st.expander("💡 Example Stock Tickers (Click to Expand)"):
     | TCS(India)    |  `TCS.NS`  |
     
     ℹ️ You can use tickers from **NSE** or **NASDAQ**, as long as Yahoo Finance supports them.
+    ℹ️ Keep in mind to use similar currency stocks(Ex: TCS.NS v/s INFY.NS or, AAPL v/s MSFT)
     """)
 
 # ----------------- User Inputs in Columns -----------------
