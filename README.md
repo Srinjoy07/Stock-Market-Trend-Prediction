@@ -1,16 +1,16 @@
 # 📈 Stock Market Trend Prediction App
 
-Welcome to the **Stock Market Trend Prediction App**, a web-based interactive tool built with [Streamlit](https://streamlit.io) that allows users to visualize historical stock prices and predict future stock trends using a trained LSTM model.
+Welcome to the **Stock Market Trend Prediction App**, a web-based interactive tool built with [Streamlit](https://streamlit.io) that allows users to visualize and compare historical stock prices and predict future stock trends using a trained LSTM model.
 
 ---
 
 ## 🚀 Features
 
-- 🔍 **Search Any Stock** by ticker symbol (e.g., `AAPL`, `MSFT`, `SBIN.NS`)
-- 📊 **Interactive Visualizations**: Time series plots, Moving Averages (100MA, 200MA)
-- 🤖 **LSTM-Based Price Prediction**: Predicts future trends from historical stock data
+- 🔍 **Compare Two Stocks** side by side by entering ticker symbols (e.g., `AAPL`, `MSFT`, `GOOGL`)
+- 📊 **Interactive Visualizations**: Compare raw closing prices and normalized price charts
+- 🤖 **LSTM-Based Price Prediction**: Predicts future trends from historical stock data for both selected stocks
 - 🧠 **Pre-trained Keras Model** included for fast inference
-- ⚡ **Streamlit Web App**: Clean and responsive UI
+- ⚡ **Streamlit Web App**: Clean, responsive, and easy to use interface
 
 ---
 
@@ -21,7 +21,7 @@ The model is a Long Short-Term Memory (LSTM) neural network trained on stock clo
 - Model type: LSTM (Keras)
 - Input: Last 100 days of stock closing prices
 - Output: Next-day stock price prediction
-- Training data range: `2012-01-01` to `2019-12-31`
+- Training data range: `2012-01-01` to `previous date`
 
 ---
 
@@ -61,6 +61,10 @@ stock-trend-app/ <br>├── app.py        # Main Streamlit application <br>�
  - app fetches data from Yahoo Finance via the yfinance package.
  - Predictions are visualized alongside actual prices to compare model performance.
  - The model is trained offline and loaded in real-time during app use.
+ - Charts include:
+      - Closing price comparison
+      - Normalized growth from a common starting point
+      - Actual vs predicted future prices for each selected stock
 
 ---
 
@@ -81,5 +85,9 @@ stock-trend-app/ <br>├── app.py        # Main Streamlit application <br>�
 
 ---
 
-## Working Demo
+## 📽️Working Demo
    Link: https://photos.app.goo.gl/ZrBZmh4Bvmbw87qz7
+   ```
+   - Initial video is about the Version 1(Only predict the stock price for certain stock)
+   - Second video contains working of Version 2(Simultaneous prediction and comparison of two stock prices)
+   ```
