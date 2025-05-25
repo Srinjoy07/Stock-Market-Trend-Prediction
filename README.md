@@ -11,6 +11,7 @@ Welcome to the **Stock Market Trend Prediction App**, a web-based interactive to
 - 🤖 **LSTM-Based Price Prediction**: Predicts future trends from historical stock data for both selected stocks
 - 🧠 **Pre-trained Keras Model** included for fast inference
 - ⚡ **Streamlit Web App**: Clean, responsive, and easy to use interface
+- 💡 **User Interractivity**: Given a dropdown of several stock tickers for absolute newcomers in stock market world
 
 ---
 
