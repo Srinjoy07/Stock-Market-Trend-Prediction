@@ -8,6 +8,11 @@ import streamlit as st
 from tensorflow.keras.models import load_model
 from sklearn.preprocessing import MinMaxScaler
 import datetime
+###updates for pdf format
+from fpdf import FPDF
+import smtplib
+from email.message import EmailMessage
+import os
 
 # ----------------- Page Title -----------------
 st.title('📈 Stock Trend Comparison and Prediction')
@@ -166,6 +171,80 @@ for ticker in stock_data.keys():
     try:
         y_test, y_pred = predict_stock(stock_data[ticker], model)
         plot_predictions(y_test, y_pred, ticker)
+    except Exception as e:
+        st.error(f"Prediction failed for {ticker}: {e}")
+
+
+
+
+######PDF-Part
+###############################################################################################
+def generate_pdf_report(stock_name, df):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", size=12)
+
+    pdf.cell(200, 10, txt=f"{stock_name} Stock Prediction Report", ln=True, align='C')
+    pdf.ln(10)
+
+    for index, row in df.iterrows():
+        pdf.cell(200, 10, txt=f"Time Step {index} | Actual: {row['Actual Price']:.2f} | Predicted: {row['Predicted Price']:.2f}", ln=True)
+
+    pdf_path = f"{stock_name}_prediction_report.pdf"
+    pdf.output(pdf_path)
+    return pdf_path
+
+# ----------------- Send Email with PDF -----------------
+def send_email_with_pdf(receiver_email, subject, body, attachment_path):
+    sender_email = "your.email@gmail.com"
+    app_password = "your_app_password"  # Use Gmail App Password here
+
+    msg = EmailMessage()
+    msg['From'] = sender_email
+    msg['To'] = receiver_email
+    msg['Subject'] = subject
+    msg.set_content(body)
+
+    # Attach PDF
+    with open(attachment_path, 'rb') as f:
+        file_data = f.read()
+        file_name = os.path.basename(attachment_path)
+        msg.add_attachment(file_data, maintype='application', subtype='pdf', filename=file_name)
+
+    # Send
+    with smtplib.SMTP_SSL('smtp.gmail.com', 465) as smtp:
+        smtp.login(sender_email, app_password)
+        smtp.send_message(msg)
+
+# ----------------- Email Input Section -----------------
+st.subheader("📧 Email Your Prediction Report")
+
+email = st.text_input("Enter your email to receive the report (PDF):")
+
+for ticker in stock_data.keys():
+    try:
+        y_test, y_pred = predict_stock(stock_data[ticker], model)
+        df_report = pd.DataFrame({
+            'Actual Price': y_test,
+            'Predicted Price': y_pred
+        })
+
+        # Generate PDF
+        pdf_path = generate_pdf_report(ticker, df_report)
+
+        # Send Email on Button Click
+        if st.button(f"📤 Email PDF Report for {ticker}"):
+            if email:
+                send_email_with_pdf(
+                    receiver_email=email,
+                    subject=f"{ticker} Prediction Report",
+                    body=f"Attached is the prediction report for {ticker}.",
+                    attachment_path=pdf_path
+                )
+                st.success(f"📨 Email sent successfully to {email}")
+            else:
+                st.error("⚠️ Please enter a valid email address.")
+
     except Exception as e:
         st.error(f"Prediction failed for {ticker}: {e}")
 
