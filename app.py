@@ -75,15 +75,37 @@ plt.legend()
 st.pyplot(fig1)
 
 # ----------------- Normalized Price Chart -----------------
+# ----------------- Normalized Price Chart (Improved) -----------------
 st.subheader(f'📊 Normalized Price Comparison')
 fig2 = plt.figure(figsize=(12, 6))
+
 for ticker, data in stock_data.items():
-    norm = data['Close'] / data['Close'].iloc[0]
-    plt.plot(norm, label=ticker)
+    close_prices = data['Close'].dropna()
+
+    if close_prices.empty or close_prices.iloc[0] == 0:
+        st.warning(f"⚠️ Skipping {ticker}: Invalid or zero first close price.")
+        continue
+
+    try:
+        normalized = close_prices / close_prices.iloc[0]
+        plt.plot(close_prices.index, normalized, label=ticker)
+    except Exception as e:
+        st.warning(f"⚠️ Could not normalize {ticker}: {e}")
+
 plt.xlabel('Time')
 plt.ylabel('Normalized Price')
 plt.legend()
 st.pyplot(fig2)
+
+#st.subheader(f'📊 Normalized Price Comparison')
+#fig2 = plt.figure(figsize=(12, 6))
+#for ticker, data in stock_data.items():
+#    norm = data['Close'] / data['Close'].iloc[0]
+#    plt.plot(norm, label=ticker)
+#plt.xlabel('Time')
+#plt.ylabel('Normalized Price')
+#plt.legend()
+#st.pyplot(fig2)
 
 # ----------------- Load Model -----------------
 try:
