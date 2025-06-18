@@ -9,6 +9,15 @@ from tensorflow.keras.models import load_model
 from sklearn.preprocessing import MinMaxScaler
 import datetime
 
+##updated
+from fpdf import FPDF
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
+from email.mime.base import MIMEBase
+from email import encoders
+import os
+
 # ----------------- Page Title -----------------
 st.title('📈 Stock Trend Comparison and Prediction')
 
@@ -39,6 +48,10 @@ with col1:
     stock1 = st.text_input('First Stock Ticker', 'AAPL').strip().upper()
 with col2:
     stock2 = st.text_input('Second Stock Ticker', 'MSFT').strip().upper()
+
+
+##################################################for EMAIL
+email = st.text_input("📧 Enter your email to receive the stock summary report (PDF):")
 
 tickers = [stock1, stock2]
 
@@ -102,6 +115,8 @@ plt.xlabel('Time')
 plt.ylabel('Normalized Price')
 plt.legend()
 st.pyplot(fig2)
+
+
 
 
 #st.subheader(f'📊 Normalized Price Comparison')
@@ -169,6 +184,69 @@ for ticker in stock_data.keys():
     except Exception as e:
         st.error(f"Prediction failed for {ticker}: {e}")
 
+
+##############################################################################################################
+# ----------------- Generate PDF Report -----------------
+def generate_pdf_report(ticker, data):
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Arial", size=12)
+    pdf.cell(200, 10, txt=f"Stock Summary Report for {ticker}", ln=True, align='C')
+    pdf.ln(10)
+
+    desc = data.describe()
+    for col in desc.columns:
+        pdf.cell(200, 10, txt=f"{col}:", ln=True)
+        for idx in desc.index:
+            pdf.cell(200, 10, txt=f"  {idx}: {desc[col][idx]:.2f}", ln=True)
+        pdf.ln(5)
+
+    path = f"{ticker}_report.pdf"
+    pdf.output(path)
+    return path
+
+# ----------------- Email Report Function -----------------
+def send_email_with_attachment(receiver_email, subject, body, attachment_path):
+    sender_email = "your.email@gmail.com"
+    sender_password = "your_app_password"
+
+    message = MIMEMultipart()
+    message["From"] = sender_email
+    message["To"] = receiver_email
+    message["Subject"] = subject
+    message.attach(MIMEText(body, "plain"))
+
+    with open(attachment_path, "rb") as f:
+        part = MIMEBase("application", "octet-stream")
+        part.set_payload(f.read())
+        encoders.encode_base64(part)
+        part.add_header("Content-Disposition", f"attachment; filename= {os.path.basename(attachment_path)}")
+        message.attach(part)
+
+    with smtplib.SMTP("smtp.gmail.com", 587) as server:
+        server.starttls()
+        server.login(sender_email, sender_password)
+        server.sendmail(sender_email, receiver_email, message.as_string())
+
+# ----------------- Generate & Send Report -----------------
+for ticker in stock_data:
+    data = stock_data[ticker]
+    report_path = generate_pdf_report(ticker, data)
+
+    if st.button(f"📤 Email Report for {ticker}"):
+        if email:
+            try:
+                send_email_with_attachment(
+                    email,
+                    f"Stock Report: {ticker}",
+                    f"Attached is the stock summary report for {ticker}.",
+                    report_path
+                )
+                st.success(f"✅ Report for {ticker} sent to {email}")
+            except Exception as e:
+                st.error(f"❌ Failed to send email: {e}")
+        else:
+            st.warning("⚠️ Please enter a valid email address above.")
 
 
 
