@@ -207,8 +207,8 @@ def generate_pdf_report(ticker, data):
 
 # ----------------- Email Report Function -----------------
 def send_email_with_attachment(receiver_email, subject, body, attachment_path):
-    sender_email = "your.email@gmail.com"
-    sender_password = "your_app_password"
+    sender_email = srinjoyganguly2003@gmail.com
+    sender_password = Srinjoy7@
 
     message = MIMEMultipart()
     message["From"] = sender_email
